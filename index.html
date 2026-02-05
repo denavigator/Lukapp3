@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LUKTECH Hub – Advanced Tech & Bot Deals</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f172a">
+<style>
+body { font-family: Arial, sans-serif; margin:0; padding:0; background:#f5f5f5; color:#0f172a; }
+header { background:#0f172a; color:#fff; padding:16px; text-align:center; }
+nav { padding:8px; text-align:center; }
+nav button { margin:4px; padding:8px 16px; cursor:pointer; }
+main { padding:16px; }
+.deal { border:1px solid #ccc; padding:12px; margin:12px 0; border-radius:6px; background:#fff; position:relative; }
+.badge { padding:3px 6px; border-radius:4px; color:#fff; margin-right:4px; font-size:0.75em; font-weight:bold; }
+.NEW { background:green; }
+.HOT { background:red; }
+.DISCOUNT { background:orange; }
+.hidden { display:none; }
+input, select { margin:4px 0; padding:6px; width:100%; }
+button.save-btn { background:#0f172a; color:#fff; border:none; margin-top:8px; padding:8px; cursor:pointer; }
+#categories button { margin:2px 4px; }
+#whatsapp-button { position: fixed; bottom: 20px; right: 20px; width: 60px; height: 60px; background-color: #25D366; border-radius: 50%; z-index: 1000; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 2px 2px 10px rgba(0,0,0,0.3); transition: transform 0.2s; }
+#whatsapp-button:hover { transform: scale(1.1); }
+#whatsapp-button::before { content: '\\2709'; font-size: 28px; color: white; }
+</style>
+</head>
+<body>
+
+<header>
+<h1>LUKTECH Hub</h1>
+<p>Advanced Tech Services & WhatsApp Bots</p>
+</header>
+
+<nav>
+<button onclick="showPage('home')">Home</button>
+<button onclick="showPage('deals')">Deals</button>
+<button onclick="showPage('about')">About</button>
+<button onclick="showPage('terms')">Terms</button>
+<button onclick="showPage('privacy')">Privacy</button>
+<button onclick="showPage('admin')">Admin</button>
+</nav>
+
+<main>
+<section id="home">
+<h2>Welcome to LUKTECH Hub</h2>
+<p>Automate your business and access tech deals instantly via WhatsApp.</p>
+<button onclick="showPage('deals')">Start Exploring Deals</button>
+</section>
+
+<section id="deals" class="hidden">
+<h2>Tech & Bot Deals</h2>
+<div id="categories"></div>
+<div id="deals-list"></div>
+</section>
+
+<section id="about" class="hidden">
+<h2>About LUKTECH Hub</h2>
+<p>We provide advanced automation bots, web services, and tech deals for your business via WhatsApp.</p>
+</section>
+
+<section id="terms" class="hidden">
+<h2>Terms of Use</h2>
+<p>Use responsibly. All deals are free. WhatsApp contact required.</p>
+</section>
+
+<section id="privacy" class="hidden">
+<h2>Privacy Policy</h2>
+<p>No personal data is collected. Services are free and WhatsApp-based.</p>
+</section>
+
+<section id="admin" class="hidden">
+<h2>Admin - Add New Deal</h2>
+<form id="dealForm">
+<input type="text" id="title" placeholder="Deal Title" required>
+<input type="text" id="description" placeholder="Description" required>
+<input type="text" id="category" placeholder="Category (e.g. Bot Deployment)" required>
+<select id="badge">
+<option value="">None</option>
+<option value="NEW">NEW</option>
+<option value="HOT">HOT</option>
+<option value="DISCOUNT">DISCOUNT</option>
+</select>
+<input type="text" id="whatsapp" placeholder="WhatsApp number (256XXXXXXXXX)" required>
+<button type="submit" class="save-btn">Add Deal</button>
+</form>
+</section>
+</main>
+
+<!-- Floating WhatsApp Button -->
+<a href="https://wa.me/256784008515" target="_blank" id="whatsapp-button"></a>
+
+<script>
+let deals = [
+{ id:1, category:'Bot Deployment', title:'WhatsApp Auto Reply Bot', description:'Automate customer replies and support.', badge:'HOT', whatsapp:'256784008515' },
+{ id:2, category:'Web Automation', title:'Website Form Bot', description:'Collect leads automatically from your website forms.', badge:'NEW', whatsapp:'256784008515' },
+{ id:3, category:'Marketing Bot', title:'Broadcast WhatsApp Deals', description:'Send automated deal alerts to your WhatsApp contacts.', badge:'HOT', whatsapp:'256784008515' },
+{ id:4, category:'Web Development', title:'Landing Page Setup', description:'Setup optimized landing pages for your campaigns.', badge:'NEW', whatsapp:'256784008515' },
+{ id:5, category:'Bot Deployment', title:'Order Tracking Bot', description:'Automate order tracking for your customers via WhatsApp.', badge:'DISCOUNT', whatsapp:'256784008515' },
+{ id:6, category:'Support Bot', title:'Customer Support Bot', description:'Provide 24/7 automated support to customers on WhatsApp.', badge:'HOT', whatsapp:'256784008515' }
+];
+
+function showPage(page) {
+document.querySelectorAll('main section').forEach(sec=>sec.classList.add('hidden'));
+document.getElementById(page).classList.remove('hidden');
+if(page==='deals') renderDeals();
+}
+
+function renderDeals() {
+const categoriesEl = document.getElementById('categories');
+const dealsListEl = document.getElementById('deals-list');
+categoriesEl.innerHTML=''; dealsListEl.innerHTML='';
+
+const categories=['All', ...new Set(deals.map(d=>d.category))];
+categories.forEach(cat=>{
+let btn=document.createElement('button'); btn.textContent=cat;
+btn.onclick=()=>filterDeals(cat); categoriesEl.appendChild(btn);
+});
+filterDeals('All');
+}
+
+function filterDeals(category) {
+const dealsListEl=document.getElementById('deals-list');
+dealsListEl.innerHTML='';
+const filtered=category==='All'?deals:deals.filter(d=>d.category===category);
+filtered.forEach(d=>{
+let div=document.createElement('div'); div.className='deal';
+div.innerHTML=`${d.badge?`<span class="badge ${d.badge}">${d.badge}</span>`:''}<h3>${d.title}</h3><p>${d.description}</p><a href="https://wa.me/${d.whatsapp}" target="_blank">Contact on WhatsApp</a>`;
+dealsListEl.appendChild(div);
+});
+}
+
+// Admin form
+const form=document.getElementById('dealForm');
+form.addEventListener('submit',(e)=>{
+e.preventDefault();
+const title=document.getElementById('title').value;
+const description=document.getElementById('description').value;
+const category=document.getElementById('category').value;
+const badge=document.getElementById('badge').value;
+const whatsapp=document.getElementById('whatsapp').value;
+deals.push({id:deals.length+1,title,description,category,badge,whatsapp});
+alert('Deal added!');
+form.reset(); showPage('deals');
+});
+
+showPage('home');
+
+// PWA Service Worker
+if('serviceWorker' in navigator){
+navigator.serviceWorker.register('sw.js').then(()=>console.log('Service Worker registered'));
+}
+</script>
+</body>
+  </html>
